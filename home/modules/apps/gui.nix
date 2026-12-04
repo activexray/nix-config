@@ -12,6 +12,7 @@
         obsidian
         qucs-s
         cockatrice
+        unnamed-sdvx-clone
         remmina
         prusa-slicer
         veracrypt

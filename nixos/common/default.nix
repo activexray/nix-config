@@ -305,6 +305,10 @@
       SUBSYSTEM=="hidraw", ATTRS{idProduct}=="3208", ATTRS{idVendor}=="2dc8", TAG+="uaccess"
       SUBSYSTEM=="hidraw", ATTRS{idProduct}=="3109", ATTRS{idVendor}=="2dc8", TAG+="uaccess"
 
+      # FAUCETWO (F2) SDVX controller in eAcloud mode (Konami 1ccf:1014)
+      SUBSYSTEM=="usb", ATTR{idVendor}=="1ccf", ATTR{idProduct}=="1014", GROUP="plugdev", MODE="0666"
+      SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1ccf", ATTRS{idProduct}=="1014", GROUP="plugdev", MODE="0666", TAG+="uaccess"
+
       # Give hidraw access to all of plugdev
       KERNEL=="hidraw*", SUBSYSTEM=="hidraw", GROUP="plugdev", MODE="0666", TAG+="uaccess"
 

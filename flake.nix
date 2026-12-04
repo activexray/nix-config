@@ -61,6 +61,14 @@
       url = "github:numtide/llm-agents.nix";
     };
 
+    # AirPods control app (Rust rewrite; old Qt app still packaged in
+    # nixpkgs as 0.2.5, which has flaky Qt SDP connections that make
+    # AirPods drop the ACL link)
+    librepods = {
+      # linux/rust branch @ commit we tested; bump along with the branch
+      url = "github:librepods-org/librepods/672e65ad36eebf21ff1c1a508066f9197ee56d17";
+    };
+
     # negpy
     negpy = {
       url = "github:marcinz606/NegPy";
@@ -142,7 +150,27 @@
       nur.overlays.default
       (import ./overlays/cockatrice.nix)
       (import ./overlays/neocmakelsp.nix)
+      (import ./overlays/unnamed-sdvx-clone.nix)
       llm-agents.overlays.shared-nixpkgs
+      # Replace nixpkgs' librepods (Qt 0.2.5) with the Rust rewrite so the
+      # nixos librepods module (systemPackages + cap_net_admin wrapper)
+      # picks up the new binary
+      (final: prev: {
+        librepods =
+          inputs.librepods.packages.${final.system}.default.overrideAttrs (old: {
+            # security.wrappers requires an ELF at bin/librepods, but the
+            # flake installs a shell script that exports LD_LIBRARY_PATH
+            # and execs bin/.librepods-wrapped (needed for dlopen'd vulkan/
+            # wayland/bluez libs the rpath doesn't cover). Fold the script's
+            # library paths into the ELF's rpath and install the ELF as
+            # bin/librepods so it works without the env vars.
+            postFixup = (old.postFixup or "") + ''
+              rpath="$(grep -oE "/nix/store/[a-z0-9]+-[^\':]+/lib" "$out/bin/librepods" | sort -u | tr '\n' ':')"
+              mv "$out/bin/.librepods-wrapped" "$out/bin/librepods"
+              ${final.patchelf}/bin/patchelf --set-rpath "$(${final.patchelf}/bin/patchelf --print-rpath "$out/bin/librepods"):$rpath" "$out/bin/librepods"
+            '';
+          });
+      })
     ];
 
     # A function to automatically set the hostname and hostname-derived config
