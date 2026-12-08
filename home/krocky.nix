@@ -27,7 +27,7 @@ in {
     installScripts = ["nvidia"];
   };
 
-  imports = [./modules];
+  imports = [./modules ./modules/services/llama-server.nix];
 
   # Set my home directory
   home = {

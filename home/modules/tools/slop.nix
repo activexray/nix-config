@@ -2,8 +2,20 @@
   pkgs,
   config,
   lib,
+  inputs,
   ...
-}: {
+}: let
+  adhd = "${inputs.i-have-adhd}";
+  # i-have-adhd installed per its INSTALL.md (plugin + always-on flag) for
+  # both Claude Code and OpenCode. The Claude SessionStart hook shells out to
+  # bare `node`, which isn't on PATH here, so pin it to nixpkgs' node.
+  adhdPlugin = pkgs.runCommand "i-have-adhd-plugin" {} ''
+    cp -r ${adhd} $out
+    chmod -R u+w $out
+    substituteInPlace $out/hooks/hooks.json \
+      --replace-fail '"command": "node ' '"command": "${lib.getExe pkgs.nodejs} '
+  '';
+in {
   programs.mcp = {
     enable = true;
     servers = {
@@ -18,13 +30,16 @@
     enable = true;
     package = pkgs.llm-agents.opencode;
     enableMcpIntegration = true;
+    # Version is pinned by the llm-agents flake input; bump with
+    # `nix flake update llm-agents` instead of opencode's self-updater
+    settings.autoupdate = false;
   };
 
   programs.claude-code = {
     enable = true;
     package = pkgs.llm-agents.claude-code;
     enableMcpIntegration = true;
-    context = ./claude-contract.md;
+    plugins.i-have-adhd = adhdPlugin;
     settings = {
       tui = "fullscreen";
       statusLine = {
@@ -41,6 +56,14 @@
       };
     };
   };
+
+  # Always-on flags read by the i-have-adhd hook/plugin
+  home.file.".claude/.i-have-adhd-always".text = "";
+  xdg.configFile."opencode/.i-have-adhd-always".text = "";
+  # OpenCode "clone" install method: loader re-exporting the repo's plugin
+  xdg.configFile."opencode/plugins/i-have-adhd.js".text = ''
+    export { default } from '${adhdPlugin}/.opencode/plugins/i-have-adhd.mjs';
+  '';
 
   # ccstatusline rewrites its own settings.json on every run (schema
   # migration/normalization). A home-manager xdg.configFile symlink points
