@@ -116,7 +116,9 @@ in {
 
   # Compact only when the window is nearly full; OpenCode's default
   # triggered at ~half of a 32k window, i.e. every 2-3 file reads.
-  programs.opencode.settings.compaction.buffer = 8192;
+  # Buffer must cover the output limit, or the compaction summary itself
+  # gets cut off (Qwen spends much of it on reasoning).
+  programs.opencode.settings.compaction.buffer = 32768;
 
   programs.opencode.settings.provider.llamacpp = {
     npm = "@ai-sdk/openai-compatible";
@@ -128,7 +130,7 @@ in {
       reasoning = true;
       limit = {
         context = contextLength;
-        output = 8192;
+        output = 32768;
       };
     };
   };
