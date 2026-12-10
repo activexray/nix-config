@@ -11,13 +11,16 @@
         slack
         obsidian
         qucs-s
-        cockatrice
-        unnamed-sdvx-clone
         remmina
         prusa-slicer
         veracrypt
         signal-desktop
         ghidra
+      ]
+      # Games are built from source; skip them on the work machine (krocky).
+      ++ lib.optionals (!config.targets.genericLinux.enable) [
+        cockatrice
+        unnamed-sdvx-clone
       ]
       # nixpkgs zoom-us segfaults on non-NixOS ("Could not initialize GLX"
       # even under nixGL); krocky uses the Flatpak (us.zoom.Zoom) instead.
