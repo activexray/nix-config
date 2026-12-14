@@ -276,6 +276,10 @@
   # Enable Xbox One controller drivers
   hardware.xone.enable = true;
 
+  # OpenTabletDriver (osu!): udev rules, uinput, blacklists wacom/hid-uclogic,
+  # and runs otd-daemon as a systemd user service in the graphical session
+  hardware.opentabletdriver.enable = true;
+
   # Enable partition manager (needs dbus, so system-level)
   programs.partition-manager.enable = true;
 

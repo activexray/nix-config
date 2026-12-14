@@ -29,6 +29,7 @@ in {
   home.packages = with pkgs; [
     protonup-qt
     via
+    osu-lazer-bin
   ];
 
   # NixOS State Version for Home
