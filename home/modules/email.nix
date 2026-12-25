@@ -25,7 +25,7 @@
 
     "kshila@caltech.edu" = {
       address = "kshila@caltech.edu";
-      userName = "kshila@caltech.edu";
+      flavor = "outlook.office365.com"; # Sets servers and OAuth2
       realName = "Kira Shila";
       signature = {
         showSignature = "append";
@@ -36,23 +36,7 @@
           T: +1 813-422-8343
         '';
       };
-      imap = {
-        host = "outlook.office365.com";
-        port = 993;
-      };
-      smtp = {
-        host = "smtp.office365.com";
-        port = 587;
-        tls.useStartTls = true;
-      };
-      thunderbird = {
-        enable = true;
-        settings = id: {
-          # Use OAuth2 for IMAP and SMTP
-          "mail.server.server_${id}.authMethod" = 10;
-          "mail.smtpserver.smtp_${id}.authMethod" = 10;
-        };
-      };
+      thunderbird.enable = true;
     };
   };
 

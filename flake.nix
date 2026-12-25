@@ -4,7 +4,6 @@
   # Sources for all nix flakes that make up the config
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-24.11";
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -86,7 +85,8 @@
 
     # negpy
     negpy = {
-      url = "github:marcinz606/NegPy";
+      # Fork until fix/rendercanvas-flit-core is merged upstream.
+      url = "github:activexray/NegPy/fix/rendercanvas-flit-core";
       inputs = {
         nixpkgs.follows = "nixpkgs";
       };
@@ -96,7 +96,6 @@
   outputs = {
     self,
     nixpkgs,
-    nixpkgs-stable,
     home-manager,
     hardware,
     nixgl,
@@ -110,11 +109,6 @@
     ...
   } @ inputs: let
     inherit (self) outputs;
-
-    stablePkgs = import nixpkgs-stable {
-      system = "x86_64-linux";
-      config.allowUnfree = true;
-    };
 
     homeModules = [
       nix-doom.homeModule
@@ -166,12 +160,15 @@
       (import ./overlays/cockatrice.nix)
       (import ./overlays/neocmakelsp.nix)
       (import ./overlays/unnamed-sdvx-clone.nix)
+      (import ./overlays/gnustep-base.nix)
+      (import ./overlays/rendercanvas.nix)
+      (import ./overlays/prusa-slicer.nix)
       llm-agents.overlays.shared-nixpkgs
       # Replace nixpkgs' librepods (Qt 0.2.5) with the Rust rewrite so the
       # nixos librepods module (systemPackages + cap_net_admin wrapper)
       # picks up the new binary
       (final: prev: {
-        librepods = inputs.librepods.packages.${final.system}.default.overrideAttrs (old: {
+        librepods = inputs.librepods.packages.${final.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
           # security.wrappers requires an ELF at bin/librepods, but the
           # flake installs a shell script that exports LD_LIBRARY_PATH
           # and execs bin/.librepods-wrapped (needed for dlopen'd vulkan/
@@ -199,7 +196,7 @@
           home-manager = {
             # Just pass the whole input output sets to HM
             extraSpecialArgs = {
-              inherit inputs outputs stablePkgs;
+              inherit inputs outputs;
               nixgl = nixgl';
             };
             useUserPackages = true;
@@ -220,7 +217,7 @@
       nixpkgs.lib.nixosSystem {
         system = cfg.system or "x86_64-linux";
         modules = (commonModules name) ++ (cfg.modules or []);
-        specialArgs = {inherit inputs outputs stablePkgs;};
+        specialArgs = {inherit inputs outputs;};
       };
 
     # The systems we'll configure
@@ -255,7 +252,7 @@
 
       # Passing along nixgl to the standalone
       extraSpecialArgs = {
-        inherit inputs stablePkgs;
+        inherit inputs;
         nixgl = nixgl';
       };
     };

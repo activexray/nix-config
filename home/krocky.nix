@@ -67,8 +67,11 @@ in {
     Hidden=true
   '';
 
-  # Krocky-specific packages
-  home.packages = [(config.lib.nixGL.wrap pkgs.looking-glass-client)];
+  # View the Windows VM
+  programs.looking-glass-client = {
+    enable = true;
+    package = config.lib.nixGL.wrap pkgs.looking-glass-client;
+  };
 
   # Sync to Home, Laptop, and NAS
   services.syncthing.settings = syncWith ["NAS" "Home" "Laptop"];

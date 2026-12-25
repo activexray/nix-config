@@ -94,11 +94,14 @@
   };
 
   # Minecraft
-  home.packages = with pkgs; [
-    (prismlauncher.override {
-      additionalPrograms = [ffmpeg]; # Some mods need it
-    })
+  programs.prismlauncher = {
+    enable = true;
+    package = pkgs.prismlauncher.override {
+      additionalPrograms = [pkgs.ffmpeg]; # Some mods need it
+    };
+  };
 
+  home.packages = with pkgs; [
     # Fonts
     julia-mono
     iosevka-bin

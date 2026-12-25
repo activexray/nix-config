@@ -27,7 +27,6 @@
 
   # Disables the “Import data from another browser” option in the bookmarks window.
   DisableProfileImport = true;
-  DisablePocket = true;
   DisableFirefoxStudies = true;
   DisableFirefoxScreenshots = true;
   DontCheckDefaultBrowser = true;
@@ -64,7 +63,6 @@
   PictureInPicture.Enabled = false; # I don't ever want this
 
   HardwareAcceleration = true;
-  TranslateEnabled = true;
 
   # Default start page of previous session
   Homepage.StartPage = "previous-session";

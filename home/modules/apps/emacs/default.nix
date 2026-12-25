@@ -28,13 +28,13 @@
   };
 
   # Required by typst-ts-mode
-  typst-grammar = pkgs.tree-sitter.buildGrammar rec {
+  typst-grammar = pkgs.tree-sitter.buildGrammar {
     language = "typst";
-    version = "nightly";
+    version = "unstable-46cf4de";
     src = pkgs.fetchFromGitHub {
       owner = "uben0";
-      repo = language;
-      rev = "master";
+      repo = "tree-sitter-typst";
+      rev = "46cf4ded12ee974a70bf8457263b67ad7ee0379d";
       sha256 = "sha256-s/9R3DKA6dix6BkU4mGXaVggE4bnzOyu20T1wuqHQxk=";
     };
   };
@@ -107,8 +107,7 @@ in {
 
   # Emacs-required packages
   home.packages = with pkgs; [
-    # Tools (ripgrep/fd come from tools/cli.nix)
-    jq
+    # ripgrep, fd, jq and ruff come from tools/cli.nix
 
     # Fonts
     emacs-all-the-icons-fonts
@@ -118,7 +117,6 @@ in {
     taplo # TOML
     clojure-lsp # Clojure
     texlab # LaTeX
-    ruff # Python linting
     pyright # Python
     yaml-language-server # YAML
     typescript-language-server # TS/JS

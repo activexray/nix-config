@@ -7,11 +7,8 @@
 }: {
   home.packages = with pkgs;
     map config.lib.nixGL.wrap ([
-        onlyoffice-desktopeditors
         slack
-        obsidian
         qucs-s
-        remmina
         prusa-slicer
         veracrypt
         signal-desktop
@@ -25,6 +22,23 @@
       # nixpkgs zoom-us segfaults on non-NixOS ("Could not initialize GLX"
       # even under nixGL); krocky uses the Flatpak (us.zoom.Zoom) instead.
       ++ lib.optional (!config.targets.genericLinux.enable) zoom-us);
+
+  # Apps with home-manager modules. OnlyOffice and Obsidian keep writing their
+  # own settings, so only the packages are managed.
+  programs.onlyoffice = {
+    enable = true;
+    package = config.lib.nixGL.wrap pkgs.onlyoffice-desktopeditors;
+  };
+  programs.obsidian = {
+    enable = true;
+    package = config.lib.nixGL.wrap pkgs.obsidian;
+  };
+  services.remmina = {
+    enable = true;
+    package = config.lib.nixGL.wrap pkgs.remmina;
+    systemdService.enable = false; # Don't start at login
+    addRdpMimeTypeAssoc = !config.targets.genericLinux.enable; # See xdg.mime in krocky.nix
+  };
 
   # Zoom link handler for the Flatpak on non-NixOS. Firefox (nixpkgs + nixGL)
   # exports LD_LIBRARY_PATH with Nix libs; inherited by /usr/bin/flatpak it

@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  stablePkgs,
   ...
 }: let
   bosl2 = pkgs.fetchFromGitHub {
@@ -12,7 +11,7 @@
   };
 in {
   # OpenSCAD, the binary
-  home.packages = [(config.lib.nixGL.wrap stablePkgs.openscad-unstable)];
+  home.packages = [(config.lib.nixGL.wrap pkgs.openscad-unstable)];
 
   # Create the library directory and symlink BOSL2
   home.file.".local/share/OpenSCAD/libraries/BOSL2".source = bosl2;

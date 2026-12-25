@@ -113,7 +113,6 @@
     settings = {
       General = {
         Experimental = true;
-        Enable = "Source,Sink,Media,Socket";
         # AirPods fail to pair/connect over dual-mode (they get picked up
         # over LE); force classic BR/EDR. Disables BLE-only devices.
         ControllerMode = "bredr";
@@ -160,7 +159,7 @@
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 1w";
+    options = "--delete-older-than 7d";
   };
 
   nix.settings = {
@@ -314,7 +313,7 @@
       SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1ccf", ATTRS{idProduct}=="1014", GROUP="plugdev", MODE="0666", TAG+="uaccess"
 
       # Give hidraw access to all of plugdev
-      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", GROUP="plugdev", MODE="0666", TAG+="uaccess"
+      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", GROUP="plugdev", MODE="0660", TAG+="uaccess"
 
       # SCSI (Scanners)
       KERNEL=="sg*", SUBSYSTEM=="scsi_generic", ATTRS{ieee1394_id}=="*", GROUP="plugdev", MODE="0666"

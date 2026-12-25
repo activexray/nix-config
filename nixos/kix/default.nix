@@ -44,13 +44,16 @@
       "vfio_iommu_type1"
     ];
 
+    # /dev/sg* for the FireWire film scanner; nothing autoloads sg
+    kernelModules = ["sg"];
+
     # These must be baked into the initrd image, kernel params pick them up too late because nvidia
-    # Add Quadro, its audio, and the firewire controller (both the TI PCI controller and the PCIe to PCI bridge chip on the same card)
+    # Add Quadro and its audio. The FireWire card (film scanner) is left to Linux;
+    # use scanner-to-windows.sh to hand it to the VM.
     extraModprobeConfig = ''
       softdep nvidia pre: vfio-pci
-      softdep firewire_ohci pre: vfio-pci
       options vfio_iommu_type1 allow_unsafe_interrupts=1
-      options vfio-pci ids=10de:1c31,10de:10f1,104c:8024,1b21:1080
+      options vfio-pci ids=10de:1c31,10de:10f1
     '';
   };
 
@@ -73,13 +76,6 @@
     };
   };
   programs.virt-manager.enable = true;
-
-  # Upstream libvirt service has a hardcoded /usr/bin/sh which doesn't exist on NixOS
-  # Empty string first clears the original ExecStart= before setting the replacement
-  systemd.services.virt-secret-init-encryption.serviceConfig.ExecStart = [
-    ""
-    "/bin/sh -c 'umask 0077 && (dd if=/dev/random status=none bs=32 count=1 | systemd-creds encrypt --name=secrets-encryption-key - /var/lib/libvirt/secrets/secrets-encryption-key)'"
-  ];
 
   # QMK keyboard firmware tools
   hardware.keyboard.qmk.enable = true;

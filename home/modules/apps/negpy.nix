@@ -5,7 +5,7 @@
   ...
 }: let
   # numpy's MADV_HUGEPAGE on large arrays stalls in direct compaction when memory is fragmented.
-  negpy = inputs.negpy.packages.${pkgs.system}.default.overrideAttrs (old: {
+  negpy = inputs.negpy.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
     postFixup =
       (old.postFixup or "")
       + ''

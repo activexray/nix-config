@@ -22,7 +22,7 @@
   # llama.cpp's own flake (nixpkgs' release predates Qwen4 support), built
   # for the 3090 (sm_86) only. CUDA toolkit deps come from cache.nixos-cuda.org.
   pkgsCuda = import inputs.nixpkgs {
-    inherit (pkgs) system;
+    inherit (pkgs.stdenv.hostPlatform) system;
     config = {
       allowUnfree = true;
       cudaSupport = true;
