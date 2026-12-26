@@ -85,8 +85,7 @@
 
     # negpy
     negpy = {
-      # Fork until fix/rendercanvas-flit-core is merged upstream.
-      url = "github:activexray/NegPy/fix/rendercanvas-flit-core";
+      url = "github:marcinz606/NegPy";
       inputs = {
         nixpkgs.follows = "nixpkgs";
       };
