@@ -37,7 +37,7 @@
       # The port that WireGuard listens to - recommended that this be changed from default
       listenPort = 51820;
       # Path to the server's private key
-      privateKeyFile = "/home/kiran/sync/Keys/wireguard/kixtop_private";
+      privateKeyFile = "${config.users.users.kira.home}/sync/Keys/wireguard/kixtop_private";
       # Point to server
       peers = [
         {

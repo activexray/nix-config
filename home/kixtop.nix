@@ -14,8 +14,8 @@ in {
 
   # Set my home directory
   home = {
-    username = "kiran";
-    homeDirectory = "/home/kiran";
+    username = "kira";
+    homeDirectory = "/home/kira";
   };
 
   # Sync to Home, Work, and NAS

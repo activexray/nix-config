@@ -171,7 +171,7 @@
     # Deduplicate and optimize nix store
     auto-optimise-store = true;
     # Allow me to specify additional substituters
-    trusted-users = ["kiran" "kshila"];
+    trusted-users = ["kira" "kshila"];
     # List of substituters
     substituters = [
       "https://cache.nixos.org"
@@ -194,8 +194,9 @@
     groups.plugdev = {};
     # Kira is always the default user
     users = {
-      kiran = {
+      kira = {
         isNormalUser = true;
+        uid = 1000; # Keep owning the same files
         description = "Kira Shila";
         extraGroups = [
           "wheel"
@@ -208,6 +209,17 @@
       };
     };
   };
+
+  # TEMPORARY, until every machine is renamed: switching before the account is
+  # renamed (scripts/rename-user.sh) would create kira without a password.
+  system.preSwitchChecks.accountRenamed = ''
+    if grep -q "^kiran:" /etc/passwd && ! grep -q "^kira:" /etc/passwd; then
+      echo "Rename the account first: see scripts/rename-user.sh" >&2
+      exit 1
+    fi
+  '';
+  # TEMPORARY: apps still have the old home path saved
+  systemd.tmpfiles.rules = ["L /home/kiran - - - - /home/kira"];
 
   # Security
   security.rtkit.enable = true;
@@ -338,7 +350,7 @@
     ];
   };
 
-  # Nextcloud files dir (owned by www-data, uid 33) remapped to kiran for local editing
+  # Nextcloud files dir (owned by www-data, uid 33) remapped to kira for local editing
   system.fsPackages = [ pkgs.bindfs ];
   fileSystems."/mnt/nc" = {
     device = "/mnt/storage/nextcloud/Kiran Shila/files";

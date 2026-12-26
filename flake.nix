@@ -204,7 +204,7 @@
             backupFileExtension = "backup";
             sharedModules = homeModules;
             users = {
-              kiran = import ./home/${name}.nix;
+              kira = import ./home/${name}.nix;
             };
           };
         }
