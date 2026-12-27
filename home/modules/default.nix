@@ -54,7 +54,7 @@
     extraPackages = with pkgs.bat-extras; [
       batdiff
       batman
-      # batgrep # currently broken
+      batgrep
       batwatch
     ];
   };

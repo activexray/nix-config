@@ -60,21 +60,11 @@
       url = "github:numtide/llm-agents.nix";
     };
 
-    # AirPods control app (Rust rewrite; old Qt app still packaged in
-    # nixpkgs as 0.2.5, which has flaky Qt SDP connections that make
-    # AirPods drop the ACL link)
+    # AirPods control app (Rust rewrite; nixpkgs still packages the old Qt
+    # app, whose flaky Qt SDP connections make AirPods drop the ACL link)
     librepods = {
       # linux/rust branch @ commit we tested; bump along with the branch
       url = "github:librepods-org/librepods/672e65ad36eebf21ff1c1a508066f9197ee56d17";
-    };
-
-    # llama.cpp (Qwen4 support needs newer than nixpkgs' release)
-    llama-cpp = {
-      url = "github:ggml-org/llama.cpp/b13083";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-      };
     };
 
     # ADHD output-style skill for Claude Code / OpenCode
@@ -157,13 +147,10 @@
     overlays = [
       nur.overlays.default
       (import ./overlays/cockatrice.nix)
-      (import ./overlays/neocmakelsp.nix)
       (import ./overlays/unnamed-sdvx-clone.nix)
-      (import ./overlays/gnustep-base.nix)
-      (import ./overlays/rendercanvas.nix)
       (import ./overlays/prusa-slicer.nix)
       llm-agents.overlays.shared-nixpkgs
-      # Replace nixpkgs' librepods (Qt 0.2.5) with the Rust rewrite so the
+      # Replace nixpkgs' librepods (Qt) with the Rust rewrite so the
       # nixos librepods module (systemPackages + cap_net_admin wrapper)
       # picks up the new binary
       (final: prev: {

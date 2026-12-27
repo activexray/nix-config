@@ -19,8 +19,8 @@
   contextLength = 131072;
   modelDir = "${config.home.homeDirectory}/models/qwen4";
 
-  # llama.cpp's own flake (nixpkgs' release predates Qwen4 support), built
-  # for the 3090 (sm_86) only. CUDA toolkit deps come from cache.nixos-cuda.org.
+  # nixpkgs' llama.cpp with CUDA, built for the 3090 (sm_86) only. CUDA
+  # toolkit deps come from cache.nixos-cuda.org.
   pkgsCuda = import inputs.nixpkgs {
     inherit (pkgs.stdenv.hostPlatform) system;
     config = {
@@ -29,9 +29,7 @@
       cudaCapabilities = ["8.6"];
     };
   };
-  llama-cpp = pkgsCuda.callPackage "${inputs.llama-cpp}/.devops/nix/package.nix" {
-    llamaVersion = inputs.llama-cpp.shortRev or "flake";
-  };
+  inherit (pkgsCuda) llama-cpp;
 
   # On non-NixOS the CUDA user-space driver lives in /usr/lib64, but nix
   # binaries only search /run/opengl-driver/lib. Putting all of /usr/lib64 on
